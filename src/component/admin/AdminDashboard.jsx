@@ -18,11 +18,10 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  // --- UI Layout Controls ---
   const [activeTab, setActiveTab] = useState('pending'); // Options: pending, all, audit, reports
   const [showMenuDropdown, setShowMenuDropdown] = useState(false);
 
-  // --- Core API Queries ---
+
   const { data: currentUser } = useGetCurrentUserQuery();
   const { data: stats, isLoading: isStatsLoading, refetch: refetchStats } = useGetDashboardStatsQuery();
   const { data: pendingDegrees, isLoading: isPendingLoading, refetch: refetchPending } = useGetPendingDegreesQuery();
@@ -30,12 +29,12 @@ const AdminDashboard = () => {
   const { data: auditLogs, isLoading: isAuditLoading, refetch: refetchAudit } = useGetAuditLogQuery();
   const { data: reportSummary, isLoading: isReportLoading, refetch: refetchReports } = useGetReportQuery();
 
-  // --- Core API Mutations ---
+
   const [approveDegree] = useApproveDegreeMutation();
   const [rejectDegree] = useRejectDegreeMutation();
   const [deleteDegree] = useDeleteDegreeMutation();
 
-  // --- Global State Refresh Orchestrator ---
+
   const triggerGlobalSync = () => {
     refetchStats();
     refetchPending();
@@ -44,7 +43,7 @@ const AdminDashboard = () => {
     refetchReports();
   };
 
-  // --- Session Drop Handlers ---
+
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('role');
@@ -53,13 +52,13 @@ const AdminDashboard = () => {
     navigate('/');
   };
 
-  // --- Structural Mutation Workflows ---
+
   const handleApprove = async (id) => {
     if (window.confirm(`Are you sure you want to APPROVE application case #${id}?`)) {
       try {
         await approveDegree(id).unwrap();
         alert(`Case #${id} successfully verified, anchored to blockchain, and official certificate generated!`);
-        triggerGlobalSync(); // Forces RTK Cache arrays to fetch new paths immediately
+        triggerGlobalSync(); 
       } catch (err) {
         alert('Failed to register approval matrix check.');
       }
@@ -101,7 +100,7 @@ const AdminDashboard = () => {
   return (
     <div className="min-h-screen bg-slate-100/60 text-slate-800 antialiased">
       
-      {/* --- TOP ADMIN NAVIGATION FRAME --- */}
+  
       <nav className="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-30 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
@@ -142,10 +141,10 @@ const AdminDashboard = () => {
         </div>
       </nav>
 
-      {/* --- DASHBOARD WRAPPER --- */}
+
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
-        {/* --- SECTION 1: GLOBAL DATA ANALYTICS CARDS --- */}
+
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <span className="text-xs font-bold uppercase text-slate-400 tracking-wider">Pending Review</span>
@@ -165,7 +164,7 @@ const AdminDashboard = () => {
           </div>
         </section>
 
-        {/* --- SECTION 2: VIEW COMPONENT SEGMENTATION CONTROLS --- */}
+     
         <div className="flex border-b border-slate-200 gap-1 mb-6 text-sm font-semibold overflow-x-auto pb-px">
           <button onClick={() => { setActiveTab('pending'); refetchPending(); }} className={`px-4 py-2.5 whitespace-nowrap border-b-2 transition-colors ${activeTab === 'pending' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
             Pending Approvals ({pendingDegrees?.length ?? 0})
@@ -181,10 +180,10 @@ const AdminDashboard = () => {
           </button>
         </div>
 
-        {/* --- SECTION 3: TAB DATA HOUSING CONTROLLERS --- */}
+        
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
           
-          {/* TAB A: PENDING EVALUATION APPS */}
+
           {activeTab === 'pending' && (
             <div className="overflow-x-auto">
               {isPendingLoading ? (
@@ -247,7 +246,7 @@ const AdminDashboard = () => {
             </div>
           )}
 
-          {/* TAB B: ALL REGISTERED MASTER RECORDS */}
+         
           {activeTab === 'all' && (
             <div className="overflow-x-auto">
               {isAllLoading ? (
@@ -312,7 +311,7 @@ const AdminDashboard = () => {
             </div>
           )}
 
-          {/* TAB C: SECURE SYSTEM AUDIT LOGGER */}
+        
           {activeTab === 'audit' && (
             <div className="p-6">
               <h3 className="font-bold text-base text-slate-900 mb-4 tracking-tight">System Cryptographic Log Ledger</h3>
@@ -333,7 +332,7 @@ const AdminDashboard = () => {
             </div>
           )}
 
-          {/* TAB D: EXECUTIVE SUMMARY REPORT */}
+          
           {activeTab === 'reports' && (
             <div className="p-6">
               <h3 className="font-bold text-base text-slate-900 mb-2 tracking-tight">Executive Summary Manifest</h3>

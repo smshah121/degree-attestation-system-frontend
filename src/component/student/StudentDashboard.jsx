@@ -5,7 +5,7 @@ import {
   useGetMyDegreesQuery, 
   useCreateDegreeMutation, 
   useUploadMarksheetMutation,
-  useInitializePaymentSessionMutation // 🎯 Added payment mutation hook
+  useInitializePaymentSessionMutation 
 } from '../../feature/degree/degreeApi'; 
 import { setToken } from '../../feature/auth/authSlice'; 
 import { useGetCurrentUserQuery } from "../../feature/user/userApi";
@@ -15,21 +15,21 @@ const StudentDashboard = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  // --- API Queries & Mutations ---
+
   const { data: myDegrees, isLoading: isDegreesLoading, error: degreesError, refetch: refetchMyDegrees } = useGetMyDegreesQuery();
   const [createDegree, { isLoading: isSubmitting }] = useCreateDegreeMutation();
   const [uploadMarksheet] = useUploadMarksheetMutation();
   const { data: currentUser } = useGetCurrentUserQuery();
   const [initializePayment] = useInitializePaymentSessionMutation(); // 🎯 Stripe hook initialization
 
-  // --- UI State management ---
+
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showMenuDropdown, setShowMenuDropdown] = useState(false);
   const [uploadingDegreeId, setUploadingDegreeId] = useState(null);
   const [isPayingId, setIsPayingId] = useState(null); // 🎯 Tracking loading state for individual checkout clicks
   
-  // --- Form State ---
+
   const [formData, setFormData] = useState({
     title: '',
     university: '',
@@ -38,7 +38,7 @@ const StudentDashboard = () => {
     studentName: '',
   });
 
-  // Sync profile details gracefully
+
   useEffect(() => {
     if (currentUser?.name) {
       setFormData((prev) => ({
@@ -48,7 +48,7 @@ const StudentDashboard = () => {
     }
   }, [currentUser]);
 
-  // --- Handle Logout Execution ---
+
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('role');
@@ -90,15 +90,15 @@ const StudentDashboard = () => {
     }
   };
 
-  // ─── 💳 STRIPE INTERACTION HANDLER ────────────────────────
+ 
   const handlePaymentRedirect = async (degreeId) => {
     try {
       setIsPayingId(degreeId);
-      // Request active checkout session URL from NestJS backend
+      
       const response = await initializePayment(degreeId).unwrap();
       
       if (response?.url) {
-        // Redirect browser directly to Stripe's secure billing portal
+
         window.location.href = response.url; 
       } else {
         toast.error("Failed to build a valid payment gateway session reference.");
@@ -111,7 +111,7 @@ const StudentDashboard = () => {
     }
   };
 
-  // ─── 📂 TRANSCRIPT MUTATION AND OCR SYSTEM EVALUATION ──────
+ 
   const handleFileChange = async (e, degreeId) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -124,7 +124,7 @@ const StudentDashboard = () => {
     try {
       setUploadingDegreeId(degreeId);
       
-      // Dispatch payload directly into the heavy OCR pipeline
+    
       const result = await uploadMarksheet({ degreeId, file }).unwrap();
       
       console.log("[OCR RESPONSE DATA]:", result);
@@ -147,7 +147,7 @@ const StudentDashboard = () => {
       }
     } finally {
       setUploadingDegreeId(null);
-      refetchMyDegrees?.(); // 🔄 Instantly sync status cards with database row state updates
+      refetchMyDegrees?.(); 
     }
   };
 
@@ -161,7 +161,7 @@ const StudentDashboard = () => {
 
   return (
     <div className="min-h-screen bg-slate-50/50">
-      {/* Top Navigation Shell */}
+ 
       <nav className="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
@@ -219,7 +219,7 @@ const StudentDashboard = () => {
         </div>
       </nav>
 
-      {/* Main Layout Area */}
+  
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
           <div>
@@ -275,9 +275,9 @@ const StudentDashboard = () => {
                     <div className="flex justify-between"><span className="text-slate-400 font-medium">Graduation Timeline:</span><span className="text-slate-700 font-semibold">{degree.graduationYear}</span></div>
                   </div>
 
-                  {/* ─── 💳 STRIPE CONTROLLER INTERFACE GATES ─── */}
+                  
                   {!degree.isPaid ? (
-                    /* STEP 1: Application is Unpaid - Lock Transcript Upload, Force Stripe Gateway checkout link */
+                    
                     <div className="mt-5 p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between animate-in fade-in duration-200">
                       <div>
                         <span className="text-[10px] font-extrabold text-slate-400 block uppercase tracking-wider">Processing Step 1</span>
@@ -299,7 +299,7 @@ const StudentDashboard = () => {
                       </button>
                     </div>
                   ) : (
-                    /* STEP 2: Application is Paid - Unlock Transcript File Input + AI OCR Interaction fields */
+
                     <div className="mt-5 space-y-3 animate-in fade-in duration-200">
                       <div className="flex items-center justify-between text-xs bg-emerald-50/40 p-3 rounded-xl border border-emerald-100">
                         <span className="font-semibold text-slate-600">Applicant Transcript</span>
@@ -344,7 +344,7 @@ const StudentDashboard = () => {
                     </div>
                   )}
 
-                  {/* ─── ❌ REJECTION LOG MATRIX ─── */}
+
                   {degree.status?.toLowerCase() === 'rejected' && (
                     <div className="mt-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 animate-in fade-in duration-200">
                       <div className="flex items-start space-x-2">
@@ -362,7 +362,7 @@ const StudentDashboard = () => {
                   )}
                 </div>
                 
-                {/* Cryptographic QR Presentation Block */}
+                
                 {degree.qrCode && (
                   <div className="px-6 pb-5 flex flex-col items-center justify-center gap-2 bg-white animate-in fade-in zoom-in-95 duration-200">
                     <div className="w-full border-t border-dashed border-slate-200 my-2"></div>
@@ -377,7 +377,7 @@ const StudentDashboard = () => {
                   </div>
                 )}
 
-                {/* Secure Cryptographic Hash Footing */}
+                
                 {degree.hash && (
                   <div className="bg-slate-50 border-t border-slate-100 p-4 text-xs font-mono text-slate-500 truncate flex items-center justify-between">
                     <span>Block Hash: {degree.hash}</span>
@@ -389,7 +389,7 @@ const StudentDashboard = () => {
         )}
       </main>
 
-      {/* --- MODAL 1: Secure Identity Profile Details Drawer --- */}
+      
       {showProfileModal && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
@@ -431,7 +431,7 @@ const StudentDashboard = () => {
         </div>
       )}
 
-      {/* --- MODAL 2: New Attestation Request Form --- */}
+    
       {showApplyModal && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">

@@ -34,26 +34,26 @@ const Login = () => {
         
         const res = await login({ email, password }).unwrap();
         
-        // DEBUG: Log the complete server response
+
         console.log('🔍 Complete server response:', res);
         console.log('🔍 Token from server:', res.access_token);
         console.log('🔍 Role from server:', res.role);
         console.log('🔍 Role type:', typeof res.role);
         
-        // Pass an object with both token and role
+       
         dispatch(setToken({ token: res.access_token, role: res.role }));
         
         localStorage.setItem('token', res.access_token);
         localStorage.setItem('role', res.role);
         
-        // DEBUG: Verify what was stored in localStorage
+       
         console.log('💾 Token stored in localStorage:', localStorage.getItem('token'));
         console.log('💾 Role stored in localStorage:', localStorage.getItem('role'));
         console.log('💾 Role type in localStorage:', typeof localStorage.getItem('role'));
         
         dispatch(userApi.util.invalidateTags(['CurrentUser']));
         
-        // DEBUG: Log navigation decision
+  
         console.log('🧭 Navigation logic:');
         console.log('   res.role === "student":', res.role === 'student');
         console.log('   res.role === "admin":', res.role === 'admin');
@@ -70,7 +70,7 @@ const Login = () => {
             navigate('/dashboard');
         }
         
-        // DEBUG: Final verification after a short delay
+      
         setTimeout(() => {
             console.log('🔍 Final verification after navigation:');
             console.log('   localStorage role:', localStorage.getItem('role'));
@@ -84,26 +84,26 @@ const Login = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/30 to-indigo-100 relative overflow-hidden">
-      {/* Animated Background Elements */}
+    
       <div className="absolute inset-0">
-        {/* Floating subtle geometric shapes for an official, modern vibe */}
+        
         <div className="absolute top-20 left-20 w-72 h-72 bg-gradient-to-r from-emerald-400/10 to-teal-600/10 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute bottom-20 right-20 w-96 h-96 bg-gradient-to-r from-indigo-400/10 to-blue-600/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
         <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-gradient-to-r from-teal-400/10 to-indigo-600/10 rounded-full blur-3xl animate-pulse delay-500"></div>
         
-        {/* Fine mesh/grid pattern for structured, secure background */}
+        
         <div className="absolute inset-0 opacity-[0.03]" style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000000' fill-opacity='1'%3E%3Cpath d='M0 0h100v1H0zM0 0v100h1V0z'/%3E%3C/g%3E%3C/svg%3E")`,
         }}></div>
       </div>
 
-      {/* Header with Academic Branding */}
+
       <div className="relative z-10 pt-8 pb-4">
         <div className="container mx-auto px-4 text-center">
           <Link to="/" className="inline-flex items-center group">
             <div className="relative">
               <div className="w-12 h-12 bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-700 rounded-2xl flex items-center justify-center shadow-2xl group-hover:scale-105 transition-all duration-300">
-                {/* Academic/Certificate Icon */}
+              
                 <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
@@ -118,10 +118,10 @@ const Login = () => {
         </div>
       </div>
 
-      {/* Main Content */}
+
       <div className="relative z-10 flex items-center justify-center px-4 sm:px-6 lg:px-8 pb-12">
         <div className="w-full max-w-md">
-          {/* Welcome Message */}
+     
           <div className="text-center mb-8">
             <h1 className="text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">
               Welcome Back
@@ -131,16 +131,16 @@ const Login = () => {
             </p>
           </div>
 
-          {/* Login Card */}
+
           <div className="relative">
             <div className="absolute inset-0 bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20"></div>
             
             <div className="relative bg-gradient-to-b from-white/95 to-white/75 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 overflow-hidden">
-              {/* Strategic brand color accent bar */}
+              
               <div className="h-1.5 bg-gradient-to-r from-emerald-600 via-teal-500 to-indigo-700"></div>
               
               <div className="p-8">
-                {/* Form Header Icon */}
+          
                 <div className="text-center mb-6">
                   <div className="w-16 h-16 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
                     <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -152,7 +152,7 @@ const Login = () => {
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
-                  {/* Email Field */}
+           
                   <div className="space-y-1.5">
                     <label htmlFor="email" className="block text-sm font-semibold text-slate-700">
                       Email Address
@@ -177,7 +177,7 @@ const Login = () => {
                     </div>
                   </div>
 
-                  {/* Password Field */}
+      
                   <div className="space-y-1.5">
                     <label htmlFor="password" className="block text-sm font-semibold text-slate-700">
                       Secure Password
@@ -218,7 +218,7 @@ const Login = () => {
                     </div>
                   </div>
 
-                  {/* Remember Me & Forgot Password */}
+                 
                   <div className="flex items-center justify-between pt-1">
                     <div className="flex items-center">
                       <input
@@ -236,7 +236,7 @@ const Login = () => {
                     </Link>
                   </div>
 
-                  {/* Error Message */}
+
                   {error && (
                     <div className="rounded-2xl bg-red-50 border border-red-100 p-4 animate-shake">
                       <div className="flex items-center">
@@ -250,7 +250,7 @@ const Login = () => {
                     </div>
                   )}
 
-                  {/* Submit Button */}
+              
                   <button
                     type="submit"
                     disabled={isLoading}
@@ -278,7 +278,7 @@ const Login = () => {
             <div className="flex-1 h-px bg-gray-200" />
           </div>
 
-          {/* Google */}
+     
           <button
             onClick={handleGoogleLogin}
             className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4
@@ -289,7 +289,7 @@ const Login = () => {
             Continue with Google
           </button>
 
-                {/* Sign Up Link */}
+     
                 <div className="mt-6 text-center">
                   <p className="text-sm text-slate-500">
                     New applicant?{' '}
@@ -305,7 +305,7 @@ const Login = () => {
             </div>
           </div>
 
-          {/* Back to Home Link */}
+      
           <div className="text-center mt-6">
             <Link
               to="/"
@@ -320,7 +320,7 @@ const Login = () => {
         </div>
       </div>
 
-      {/* Security Status Badge */}
+
       <div className="fixed top-4 right-4 z-20">
         <div className="bg-white/90 backdrop-blur-lg rounded-xl p-2.5 px-3.5 shadow-md border border-slate-100">
           <div className="flex items-center space-x-2">

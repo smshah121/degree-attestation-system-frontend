@@ -25,7 +25,7 @@ const Signup = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/30 to-indigo-100 relative overflow-hidden">
-      {/* Background Micro Mesh Pattern */}
+
       <div
         className="absolute inset-0 opacity-[0.03]"
         style={{
@@ -33,20 +33,20 @@ const Signup = () => {
         }}
       ></div>
 
-      {/* Subtle background glow bubbles */}
+  
       <div className="absolute top-10 right-10 w-80 h-80 bg-gradient-to-r from-emerald-400/10 to-teal-600/10 rounded-full blur-3xl animate-pulse"></div>
       <div className="absolute bottom-10 left-10 w-80 h-80 bg-gradient-to-r from-indigo-400/10 to-blue-600/10 rounded-full blur-3xl animate-pulse delay-700"></div>
 
-      {/* Signup Form Section */}
+    
       <div className="relative flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 z-10">
         <div className="max-w-md w-full">
           <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-white/40">
-            {/* Header / Accent Bar */}
+      
             <div className="h-1.5 bg-gradient-to-r from-emerald-600 via-teal-500 to-indigo-700"></div>
 
             <div className="px-8 pt-8 pb-6 text-center border-b border-slate-100 bg-gradient-to-b from-slate-50/50 to-white">
               <div className="w-16 h-16 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl transform hover:scale-105 transition-transform duration-300">
-                {/* User registration with secure check overlay */}
+                
                 <svg
                   className="w-8 h-8 text-white"
                   fill="none"
@@ -71,7 +71,7 @@ const Signup = () => {
 
             <div className="px-8 py-8 bg-white">
               <form className="space-y-5" onSubmit={handleSubmit}>
-                {/* Full Name Input */}
+             
                 <div className="space-y-1.5">
                   <label className="block text-sm font-semibold text-slate-700">
                     Full Name (As per Degree)
@@ -93,7 +93,7 @@ const Signup = () => {
                   </div>
                 </div>
 
-                {/* Email Address Input */}
+           
                 <div className="space-y-1.5">
                   <label className="block text-sm font-semibold text-slate-700">
                     Email Address
@@ -115,7 +115,7 @@ const Signup = () => {
                   </div>
                 </div>
 
-                {/* Secure Password Input */}
+           
                 <div className="space-y-1.5">
                   <label className="block text-sm font-semibold text-slate-700">
                     Secure Password
@@ -137,7 +137,7 @@ const Signup = () => {
                   </div>
                 </div>
 
-                {/* Submit Action Button */}
+             
                 <button
                   type="submit"
                   disabled={isLoading}
@@ -168,7 +168,7 @@ const Signup = () => {
                   )}
                 </button>
 
-                {/* Error Banner */}
+         
                 {error && (
                   <div className="rounded-2xl bg-red-50 border border-red-100 p-4 text-sm text-red-700 font-medium animate-shake">
                     Registration processing failed. Please verify the information and try again.
@@ -176,7 +176,7 @@ const Signup = () => {
                 )}
               </form>
 
-              {/* Login Redirection Anchor */}
+           
               <div className="mt-6 pt-5 border-t border-slate-100 text-center">
                 <p className="text-sm text-slate-500">
                   Already registered?{" "}
@@ -191,7 +191,7 @@ const Signup = () => {
             </div>
           </div>
 
-          {/* Secure Return Anchor */}
+        
           <div className="text-center mt-6">
             <Link
               to="/"

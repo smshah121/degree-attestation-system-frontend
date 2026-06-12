@@ -14,15 +14,15 @@ const OauthSuccess = () => {
     const id = searchParams.get('id');
 
     if (token && role && id) {
-      // 🎯 Hydrate local session values exactly like your old email/password login form!
+      
       localStorage.setItem('token', token);
     
       localStorage.setItem('id', id);
 
-      // Hydrate Redux Global State tracking architecture arrays
+      
       dispatch(setToken({ token, role }));
 
-      // Redirect student instantly into their primary operations portal views
+     
       if (role.toLowerCase() === 'student') {
         navigate('/student-dashboard');
       } else {

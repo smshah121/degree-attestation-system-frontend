@@ -29,7 +29,7 @@ const App = () => {
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme="colored" // 👈 CRITICAL: This fills the entire background with solid Green/Red instead of just a tiny edge icon!
+        theme="colored" 
       />
     </>
    

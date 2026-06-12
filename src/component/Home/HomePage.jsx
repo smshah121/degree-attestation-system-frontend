@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useVerifyDegreeQuery } from '../../feature/degree/degreeApi'; // Adjust path based on your folders
+import { useVerifyDegreeQuery } from '../../feature/degree/degreeApi'; 
 
 const HomePage = () => {
 
   const [searchHash, setSearchHash] = useState('');
   const [activeHash, setActiveHash] = useState('');
 
-  // Public verification endpoint hook (triggers when activeHash is set)
+ 
   const { data: verificationResult, isFetching, error: verificationError } = useVerifyDegreeQuery(activeHash, {
     skip: !activeHash,
   });
@@ -22,7 +22,7 @@ const HomePage = () => {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
       
-      {/* --- HEADER NAVBAR --- */}
+  
       <header className="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -54,9 +54,9 @@ const HomePage = () => {
         </div>
       </header>
 
-      {/* --- HERO BANNER & SEARCH --- */}
+      
      <section className="relative overflow-hidden py-20 lg:py-28 bg-gradient-to-b from-white via-slate-50 to-slate-100">
-  {/* Abstract structural grid line effect */}
+  
   <div className="absolute inset-0 opacity-[0.02] pointer-events-none" style={{
     backgroundImage: `url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h80v1H0zM0 0v80h1V0z' fill='%23000'/%3E%3C/svg%3E")`
   }}></div>
@@ -78,7 +78,7 @@ const HomePage = () => {
       A state-of-the-art attestation infrastructure enabling graduates to manage credentials smoothly, while allowing employers to safely cross-verify authenticity in seconds.
     </p>
 
-    {/* --- PUBLIC AUDIT LOOKUP SYSTEM --- */}
+   
     <div className="max-w-2xl mx-auto bg-white p-2 rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200/80 mb-6">
       <form onSubmit={handleVerifySearch} className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-grow">
@@ -106,7 +106,7 @@ const HomePage = () => {
       </form>
     </div>
 
-    {/* --- REAL-TIME RESULTS RENDER DRAWER --- */}
+
     {activeHash && (
       <div className="max-w-2xl mx-auto mt-4 bg-white rounded-2xl border text-left overflow-hidden shadow-lg animate-in fade-in slide-in-from-top-4 duration-200">
         {isFetching ? (
@@ -140,12 +140,12 @@ const HomePage = () => {
               <div className="grid grid-cols-2 gap-2 border-b border-slate-50 pb-2">
                 <div>
                   <span className="text-xs text-slate-400 block font-medium">Graduate Name</span>
-                  {/* Fixed: Drilled into nested degree object property */}
+                 
                   <span className="font-bold text-slate-800">{verificationResult.degree?.studentName}</span>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 block font-medium">Degree Program</span>
-                  {/* Fixed: Drilled into nested degree object property */}
+                
                   <span className="font-bold text-emerald-700">
                     {verificationResult.degree?.title} - {verificationResult.degree?.program}
                   </span>
@@ -155,17 +155,17 @@ const HomePage = () => {
               <div className="grid grid-cols-2 gap-2 border-b border-slate-50 pb-2">
                 <div>
                   <span className="text-xs text-slate-400 block font-medium">Awarding Institution</span>
-                  {/* Fixed: Drilled into nested degree object property */}
+                 
                   <span className="font-semibold text-slate-700">{verificationResult.degree?.university}</span>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 block font-medium">Graduation Timeline</span>
-                  {/* Fixed: Drilled into nested degree object property */}
+
                   <span className="font-semibold text-slate-700">{verificationResult.degree?.graduationYear}</span>
                 </div>
               </div>
 
-              {/* Cryptographic Ledger Block Signature Reference footprint code */}
+
               {verificationResult.blockchainProof?.transactionHash && (
                 <div className="pt-1 text-[11px] font-mono text-slate-400 truncate select-all">
                   <span className="block text-[10px] text-slate-400 font-sans font-semibold uppercase tracking-wider mb-0.5">Blockchain Tx Sign</span>
@@ -175,7 +175,7 @@ const HomePage = () => {
             </div>
           </div>
         ) : (
-          /* Handled backend invalid fallback states gracefully when matching response message tags */
+         
           <div className="p-5 bg-amber-50 border-l-4 border-amber-500 flex items-start space-x-3">
             <svg className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -190,11 +190,11 @@ const HomePage = () => {
     )}
   </div>
 </section>
-      {/* --- RECONCILED DUAL ROUTING PORTALS --- */}
+     
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           
-          {/* Card Module 1: Students */}
+   
           <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
             <div>
               <div className="w-12 h-12 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600 mb-6 shadow-sm">
@@ -218,7 +218,7 @@ const HomePage = () => {
             </Link>
           </div>
 
-          {/* Card Module 2: System Administrators */}
+          
           <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
             <div>
               <div className="w-12 h-12 bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center justify-center text-indigo-600 mb-6 shadow-sm">
@@ -245,7 +245,7 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* --- FOOTER REGION --- */}
+ 
       <footer className="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
           <div className="flex items-center space-x-2 text-white font-medium">
