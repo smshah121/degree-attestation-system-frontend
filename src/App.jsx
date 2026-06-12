@@ -20,7 +20,7 @@ const App = () => {
       <Route path="/admin-dashboard" element={<AdminDashboard/>}/>
     </Routes>
     <ToastContainer 
-        position="top-center" // 👈 Slides down cleanly from the exact top-middle of the viewport
+        position="top-center" 
         autoClose={4000}
         hideProgressBar={false}
         newestOnTop={false}
