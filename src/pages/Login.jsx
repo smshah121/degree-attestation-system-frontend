@@ -24,7 +24,7 @@ const Login = () => {
 );
 
   const handleGoogleLogin = () => {
-    window.location.href = 'http://localhost:3000/auth/google';
+    window.location.href = 'https://degree-b06ae7fe4b05.herokuapp.com/auth/google';
   };
   const handleSubmit = async (e) => {
     e.preventDefault();

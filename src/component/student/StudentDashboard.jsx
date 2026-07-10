@@ -7,29 +7,29 @@ import {
   useUploadMarksheetMutation,
   useInitializePaymentSessionMutation 
 } from '../../feature/degree/degreeApi'; 
-import { setToken } from '../../feature/auth/authSlice'; 
+import { clearToken } from '../../feature/auth/authSlice'; 
 import { useGetCurrentUserQuery } from "../../feature/user/userApi";
 import { toast } from 'react-toastify';
-
+import { authApi } from "../../feature/auth/authApi";
+import { userApi } from "../../feature/user/userApi";
+import {degreeApi} from "../../feature/degree/degreeApi"
 const StudentDashboard = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
 
   const { data: myDegrees, isLoading: isDegreesLoading, error: degreesError, refetch: refetchMyDegrees } = useGetMyDegreesQuery();
   const [createDegree, { isLoading: isSubmitting }] = useCreateDegreeMutation();
   const [uploadMarksheet] = useUploadMarksheetMutation();
   const { data: currentUser } = useGetCurrentUserQuery();
-  const [initializePayment] = useInitializePaymentSessionMutation(); // 🎯 Stripe hook initialization
-
+  const [initializePayment] = useInitializePaymentSessionMutation(); 
+  
 
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showMenuDropdown, setShowMenuDropdown] = useState(false);
   const [uploadingDegreeId, setUploadingDegreeId] = useState(null);
-  const [isPayingId, setIsPayingId] = useState(null); // 🎯 Tracking loading state for individual checkout clicks
+  const [isPayingId, setIsPayingId] = useState(null); 
   
-
   const [formData, setFormData] = useState({
     title: '',
     university: '',
@@ -37,7 +37,6 @@ const StudentDashboard = () => {
     program: '',
     studentName: '',
   });
-
 
   useEffect(() => {
     if (currentUser?.name) {
@@ -48,12 +47,12 @@ const StudentDashboard = () => {
     }
   }, [currentUser]);
 
-
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('role');
-    localStorage.removeItem('id');
-    dispatch(setToken({ token: null, role: null }));
+   dispatch(degreeApi.util.resetApiState());
+  dispatch(userApi.util.resetApiState());
+  dispatch(authApi.util.resetApiState());
+    dispatch(clearToken())
+  
     navigate('/');
   };
 
@@ -90,15 +89,16 @@ const StudentDashboard = () => {
     }
   };
 
- 
+  
+
+
+
   const handlePaymentRedirect = async (degreeId) => {
     try {
       setIsPayingId(degreeId);
-      
       const response = await initializePayment(degreeId).unwrap();
       
       if (response?.url) {
-
         window.location.href = response.url; 
       } else {
         toast.error("Failed to build a valid payment gateway session reference.");
@@ -111,7 +111,6 @@ const StudentDashboard = () => {
     }
   };
 
- 
   const handleFileChange = async (e, degreeId) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -124,33 +123,56 @@ const StudentDashboard = () => {
     try {
       setUploadingDegreeId(degreeId);
       
-    
+      // Request trigger to AI OCR layer
       const result = await uploadMarksheet({ degreeId, file }).unwrap();
-      
       console.log("[OCR RESPONSE DATA]:", result);
 
       if (result.status === 'APPROVED') {
-        toast.success('🎉 AI Verification Passed! Your transcript GPA meets the 2.5 requirement. Degree securely anchored to the blockchain!');
+        toast.success('🎉 AI Verification Passed! Your transcript identity matched. Degree securely anchored to the blockchain!');
       } else if (result.status === 'REJECTED') {
-        toast.error(`❌ Application Rejected:\n${result.reason || "Transcript CGPA falls below the 2.5 baseline standard."}`);
-      } else {
+        toast.error(`❌ Identity Rejection:\n${result.reason || "Transcript data does not match profile registration identifiers."}`);
+      } 
+      else if (result?.message && (result?.message.includes('match') || result?.message.includes('Mismatch'))) {
+        toast.error(`❌ Validation Failed:\n${result.message}`, {
+          position: "top-center",
+          autoClose: 8000,
+        });
+      }
+      
+      else {
         toast.info('📝 Transcript uploaded successfully. Sent to admin dashboard for manual verification evaluation.');
       }
     } catch (err) {
-      console.error("[OCR EXCEPTION]:", err);
+      console.error("[RAW OCR EXCEPTION OBJECT]:", err);
       
-      const backendReason = err?.data?.reason || err?.data?.message;
+      // 🎯 RTK Query standard error parsing combinations
+      // NestJS error body structure check: err?.data?.message
+      // RTK standard network check: err?.message ya err?.error
+      const backendReason = 
+        err?.data?.message || 
+        err?.data?.reason || 
+        err?.message || 
+        (typeof err?.data === 'string' ? err.data : null);
+      
       if (backendReason) {
-        toast.error(`❌ Application Rejected:\n${backendReason}`);
+        // 🔥 Isko "top-center" par high autoClose delay ke sath pop up karwa rahe hain taake nazar aaye
+        toast.error(`❌ Document Rejected:\n${backendReason}`, {
+          position: "top-center",
+          autoClose: 8000, 
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+        });
       } else {
-        toast.info('⚠️ System processing note: Transcript filed. Please refresh your dashboard view to monitor manual review updates.');
+        toast.warning('⚠️ OCR Parsing Interrupted: Name mismatch or text layer validation failure detected.');
       }
     } finally {
       setUploadingDegreeId(null);
       refetchMyDegrees?.(); 
     }
   };
-
   const getStatusStyle = (status) => {
     switch (status?.toLowerCase()) {
       case 'approved': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
@@ -161,7 +183,6 @@ const StudentDashboard = () => {
 
   return (
     <div className="min-h-screen bg-slate-50/50">
- 
       <nav className="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
@@ -219,7 +240,6 @@ const StudentDashboard = () => {
         </div>
       </nav>
 
-  
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
           <div>
@@ -249,7 +269,7 @@ const StudentDashboard = () => {
         ) : myDegrees?.length === 0 ? (
           <div className="bg-white rounded-3xl border-2 border-dashed border-slate-200 py-16 px-4 text-center">
             <h3 className="text-lg font-bold text-slate-800">No Degrees Registered</h3>
-            <p className="text-slate-500 max-w-sm mx-auto text-sm mt-1 mb-6">You haven't filed any verification applications yet.</p>
+            <p className="text-slate-500 max-w-sm mx-auto text-sm mt-1 mb-6">You havent filed any verification applications yet.</p>
             <button onClick={() => setShowApplyModal(true)} className="inline-flex items-center px-4 py-2.5 font-semibold text-sm rounded-xl text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors">
               Get Started
             </button>
@@ -275,9 +295,7 @@ const StudentDashboard = () => {
                     <div className="flex justify-between"><span className="text-slate-400 font-medium">Graduation Timeline:</span><span className="text-slate-700 font-semibold">{degree.graduationYear}</span></div>
                   </div>
 
-                  
                   {!degree.isPaid ? (
-                    
                     <div className="mt-5 p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between animate-in fade-in duration-200">
                       <div>
                         <span className="text-[10px] font-extrabold text-slate-400 block uppercase tracking-wider">Processing Step 1</span>
@@ -299,7 +317,6 @@ const StudentDashboard = () => {
                       </button>
                     </div>
                   ) : (
-
                     <div className="mt-5 space-y-3 animate-in fade-in duration-200">
                       <div className="flex items-center justify-between text-xs bg-emerald-50/40 p-3 rounded-xl border border-emerald-100">
                         <span className="font-semibold text-slate-600">Applicant Transcript</span>
@@ -344,7 +361,6 @@ const StudentDashboard = () => {
                     </div>
                   )}
 
-
                   {degree.status?.toLowerCase() === 'rejected' && (
                     <div className="mt-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 animate-in fade-in duration-200">
                       <div className="flex items-start space-x-2">
@@ -354,14 +370,13 @@ const StudentDashboard = () => {
                         <div>
                           <span className="font-bold block uppercase tracking-wide text-[10px] text-rose-500">Rejection Reason:</span>
                           <p className="mt-0.5 font-medium">
-                            {degree.rejectionReason || "Uploaded transcript CGPA falls below the minimum required 2.5 standard baseline."}
+                            {degree.rejectionReason || "Uploaded transcript identity metadata mismatch or parsing validation failure."}
                           </p>
                         </div>
                       </div>
                     </div>
                   )}
                 </div>
-                
                 
                 {degree.qrCode && (
                   <div className="px-6 pb-5 flex flex-col items-center justify-center gap-2 bg-white animate-in fade-in zoom-in-95 duration-200">
@@ -377,7 +392,6 @@ const StudentDashboard = () => {
                   </div>
                 )}
 
-                
                 {degree.hash && (
                   <div className="bg-slate-50 border-t border-slate-100 p-4 text-xs font-mono text-slate-500 truncate flex items-center justify-between">
                     <span>Block Hash: {degree.hash}</span>
@@ -389,7 +403,6 @@ const StudentDashboard = () => {
         )}
       </main>
 
-      
       {showProfileModal && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
@@ -431,7 +444,6 @@ const StudentDashboard = () => {
         </div>
       )}
 
-    
       {showApplyModal && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
@@ -455,21 +467,156 @@ const StudentDashboard = () => {
 
               <div className="border-t border-slate-100 my-2"></div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">Degree Title</label>
-                <input type="text" required placeholder="e.g., Bachelor of Science" className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} />
-              </div>
+             <div className="space-y-1">
+  <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">Degree Title</label>
+  <select 
+    required 
+    className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 bg-white" 
+    value={formData.title} 
+    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+  >
+    <option value="" disabled>Select Degree Title</option>
+    <option value="BACHELORS OF SCIENCE">Bachelors of Science</option>
+    <option value="BACHELORS OF ENGINEERING">Bachelors of Engineering</option>
+    <option value="BACHELORS OF ARTS">Bachelors of Arts</option>
+    <option value="BACHELORS OF COMMERCE">Bachelors of Commerce</option>
+  </select>
+</div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">Specialization Program</label>
-                <input type="text" required placeholder="e.g., Software Engineering" className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500" value={formData.program} onChange={(e) => setFormData({ ...formData, program: e.target.value })} />
-              </div>
+<div className="space-y-1">
+  <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">Specialization Program</label>
+  <select 
+    required 
+    className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 bg-white" 
+    value={formData.program} 
+    onChange={(e) => setFormData({ ...formData, program: e.target.value })}
+  >
+    <option value="" disabled>Select Program</option>
+    <option value="SOFTWARE ENGINEERING">Software Engineering</option>
+    <option value="COMPUTER SCIENCE">Computer Science</option>
+    <option value="INFORMATION TECHNOLOGY">Information Technology</option>
+    <option value="CYBER SECURITY">Cyber Security</option>
+    <option value="DATA SCIENCE">Data Science</option>
+    <option value="ARTIFICIAL INTELLIGENCE">Artificial Intelligence</option>
+<option value="MACHINE LEARNING">Machine Learning</option>
+<option value="CLOUD COMPUTING">Cloud Computing</option>
+<option value="BLOCKCHAIN TECHNOLOGY">Blockchain Technology</option>
+<option value="COMPUTER ENGINEERING">Computer Engineering</option>
+<option value="NETWORK ENGINEERING">Network Engineering</option>
+<option value="DATA ANALYTICS">Data Analytics</option>
+<option value="GAME DEVELOPMENT">Game Development</option>
+<option value="MOBILE APPLICATION DEVELOPMENT">Mobile Application Development</option>
+<option value="WEB ENGINEERING">Web Engineering</option>
 
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">Awarding University</label>
-                <input type="text" required placeholder="e.g., Fast NUCES University" className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500" value={formData.university} onChange={(e) => setFormData({ ...formData, university: e.target.value })} />
-              </div>
+<option value="ELECTRICAL ENGINEERING">Electrical Engineering</option>
+<option value="MECHANICAL ENGINEERING">Mechanical Engineering</option>
+<option value="CIVIL ENGINEERING">Civil Engineering</option>
+<option value="ELECTRONICS ENGINEERING">Electronics Engineering</option>
+<option value="MECHATRONICS ENGINEERING">Mechatronics Engineering</option>
+<option value="TELECOMMUNICATION ENGINEERING">Telecommunication Engineering</option>
+<option value="BIOMEDICAL ENGINEERING">Biomedical Engineering</option>
+<option value="AEROSPACE ENGINEERING">Aerospace Engineering</option>
+<option value="CHEMICAL ENGINEERING">Chemical Engineering</option>
+<option value="INDUSTRIAL ENGINEERING">Industrial Engineering</option>
 
+<option value="BUSINESS ADMINISTRATION">Business Administration</option>
+<option value="BUSINESS ANALYTICS">Business Analytics</option>
+<option value="ACCOUNTING AND FINANCE">Accounting and Finance</option>
+<option value="DIGITAL MARKETING">Digital Marketing</option>
+<option value="HUMAN RESOURCE MANAGEMENT">Human Resource Management</option>
+<option value="PROJECT MANAGEMENT">Project Management</option>
+<option value="SUPPLY CHAIN MANAGEMENT">Supply Chain Management</option>
+<option value="FINANCIAL TECHNOLOGY">Financial Technology</option>
+<option value="ENTREPRENEURSHIP">Entrepreneurship</option>
+<option value="INTERNATIONAL BUSINESS">International Business</option>
+
+<option value="MEDIA SCIENCES">Media Sciences</option>
+<option value="DIGITAL MEDIA AND COMMUNICATION">Digital Media and Communication</option>
+<option value="GRAPHIC DESIGN">Graphic Design</option>
+<option value="UI UX DESIGN">UI UX Design</option>
+<option value="ANIMATION AND VISUAL EFFECTS">Animation and Visual Effects</option>
+<option value="FASHION DESIGN">Fashion Design</option>
+<option value="INTERIOR DESIGN">Interior Design</option>
+<option value="FINE ARTS">Fine Arts</option>
+
+<option value="PSYCHOLOGY">Psychology</option>
+<option value="SOCIOLOGY">Sociology</option>
+<option value="INTERNATIONAL RELATIONS">International Relations</option>
+<option value="ECONOMICS">Economics</option>
+<option value="MASS COMMUNICATION">Mass Communication</option>
+<option value="ENGLISH LITERATURE">English Literature</option>
+<option value="ENVIRONMENTAL SCIENCES">Environmental Sciences</option>
+  </select>
+</div>
+
+<div className="space-y-1">
+  <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">Awarding University</label>
+  <select 
+    required 
+    className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 bg-white" 
+    value={formData.university} 
+    onChange={(e) => setFormData({ ...formData, university: e.target.value })}
+  >
+    <option value="" disabled>Select University</option>
+    <option value="IQRA UNIVERSITY">Iqra University</option>
+<option value="FAST NUCES">FAST NUCES</option>
+<option value="NED UNIVERSITY">NED University of Engineering and Technology</option>
+<option value="KARACHI UNIVERSITY">University of Karachi</option>
+<option value="HABIB UNIVERSITY">Habib University</option>
+<option value="AGHA KHAN UNIVERSITY">The Aga Khan University</option>
+<option value="DOW UNIVERSITY">Dow University of Health Sciences</option>
+<option value="SZEBIST">SZABIST</option>
+<option value="IBA KARACHI">Institute of Business Administration (IBA)</option>
+<option value="SIR SYED UNIVERSITY">Sir Syed University of Engineering & Technology</option>
+<option value="BAHRIA UNIVERSITY">Bahria University</option>
+<option value="AIR UNIVERSITY">Air University</option>
+<option value="DHA SUFFA UNIVERSITY">DHA Suffa University</option>
+<option value="MAJU">Mohammad Ali Jinnah University (MAJU)</option>
+<option value="INDUS UNIVERSITY">Indus University</option>
+<option value="HAMDARD UNIVERSITY">Hamdard University</option>
+<option value="TEXTILE INSTITUTE OF PAKISTAN">Textile Institute of Pakistan (TIP)</option>
+<option value="JINNAH UNIVERSITY FOR WOMEN">Jinnah University for Women</option>
+<option value="SMIU">Sindh Madressatul Islam University (SMIU)</option>
+<option value="DAWOOD UNIVERSITY">Dawood University of Engineering & Technology</option>
+<option value="BENAZIR BHUTTO SHAHEED UNIVERSITY">Benazir Bhutto Shaheed University Lyari</option>
+
+<option value="NUST">NUST (National University of Sciences & Technology)</option>
+<option value="LUMS">LUMS (Lahore University of Management Sciences)</option>
+<option value="GIKI">GIKI (Ghulam Ishaq Khan Institute)</option>
+<option value="PIEAS">PIEAS University</option>
+<option value="COMSATS">COMSATS University Islamabad</option>
+<option value="PUNJAB UNIVERSITY">University of the Punjab</option>
+<option value="UET LAHORE">UET Lahore</option>
+<option value="UET PESHAWAR">UET Peshawar</option>
+<option value="ITU LAHORE">Information Technology University (ITU)</option>
+<option value="QUAID E AZAM UNIVERSITY">Quaid-i-Azam University</option>
+<option value="NATIONAL TEXTILE UNIVERSITY">National Textile University (NTU)</option>
+<option value="BUITEMS">BUITEMS Quetta</option>
+<option value="UNIVERSITY OF RECONSTRUCTION">Virtual University of Pakistan</option>
+<option value="ALLAMA IQBAL OPEN UNIVERSITY">Allama Iqbal Open University</option>
+
+<option value="NUST NBS">NUST Business School</option>
+<option value="KSBL">Karachi School of Business and Leadership (KSBL)</option>
+<option value="IOBM">IoBM (CBM)</option>
+<option value="LSE">Lahore School of Economics (LSE)</option>
+<option value="UMT">University of Management and Technology (UMT)</option>
+<option value="UNIVERSITY OF LAHORE">The University of Lahore (UOL)</option>
+<option value="SUPERIOR UNIVERSITY">Superior University</option>
+<option value="GIFT UNIVERSITY">GIFT University</option>
+<option value="BAHAUDDIN ZAKARIYA UNIVERSITY">Bahauddin Zakariya University</option>
+<option value="ISLAMIA UNIVERSITY BAHAWALPUR">The Islamia University of Bahawalpur</option>
+<option value="UNIVERSITY OF GUJRAT">University of Gujrat</option>
+<option value="UNIVERSITY OF SINDH">University of Sindh Jamshoro</option>
+<option value="MUET">Mehran University of Engineering & Technology</option>
+<option value="QUEST">Quaid-e-Awam University (QUEST)</option>
+<option value="UNIVERSITY OF BALOCHISTAN">University of Balochistan</option>
+<option value="PESHAWAR UNIVERSITY">University of Peshawar</option>
+<option value="KUST">Kohat University of Science and Technology</option>
+<option value="AWKUM">Abdul Wali Khan University Mardan</option>
+<option value="MUST AZAD KASHMIR">Mirpur University of Science and Technology</option>
+<option value="UNIVERSITY OF POONCH">University of Poonch Rawalakot</option>
+  </select>
+</div>
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">Graduation Year</label>
                 <input type="number" required className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500" value={formData.graduationYear} onChange={(e) => setFormData({ ...formData, graduationYear: e.target.value })} />

@@ -15,6 +15,7 @@ export const store = configureStore({
    
         [degreeApi.reducerPath]:degreeApi.reducer,
     },
+    
 
     middleware: (getDefaultMiddleware)=>
         getDefaultMiddleware().concat(
@@ -23,3 +24,4 @@ export const store = configureStore({
             degreeApi.middleware,       
         )
 })
+

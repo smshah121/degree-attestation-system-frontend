@@ -16,8 +16,10 @@ const App = () => {
       <Route path='/signup' element={<Signup/>}/>
       <Route path='/' element={<HomePage/>}/>
        <Route path="/oauth-success" element={<OAuthSuccess/>} />
+        <Route path="/oauth-success/*" element={<OAuthSuccess/>} />
       <Route path="/student-dashboard" element={<StudentDashboard/>}/>
       <Route path="/admin-dashboard" element={<AdminDashboard/>}/>
+      <Route path="/student-dashboard/*" element={<StudentDashboard/>}/>
     </Routes>
     <ToastContainer 
         position="top-center" 
