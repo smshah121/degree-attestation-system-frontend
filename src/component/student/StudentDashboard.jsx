@@ -347,7 +347,7 @@ const StudentDashboard = () => {
                         <span className="font-semibold text-slate-600">Attested Digital Document</span>
                         {degree.pdfPath ? (
                           <a 
-                            href={`${import.meta.env.VITE_API_URL}/${degree.pdfPath}`} 
+                            href={degree.pdfPath || degree.pdf}
                             target="_blank" 
                             rel="noreferrer" 
                             className="font-bold text-indigo-600 hover:text-indigo-700 underline"
